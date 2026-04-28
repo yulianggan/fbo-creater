@@ -1,0 +1,26 @@
+services:
+  ozon-fbo-shipment:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ozon-fbo-shipment:latest
+    container_name: ozon-fbo-shipment
+    env_file:
+      - .env
+    environment:
+      - OZON_BASE_URL=${OZON_BASE_URL:-https://api-seller.ozon.ru}
+      - OZON_DEFAULT_ACCOUNT=${OZON_DEFAULT_ACCOUNT:-丝绸生活}
+      - OZON_HTTP_TIMEOUT=${OZON_HTTP_TIMEOUT:-30}
+      - OZON_MAX_RETRIES=${OZON_MAX_RETRIES:-5}
+      - LABEL_DOWNLOAD_DIR=/app/labels
+    ports:
+      - "${FBO_SERVICE_PORT:-4182}:4182"
+    volumes:
+      - ./labels:/app/labels
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:4182/health',timeout=3).status==200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
